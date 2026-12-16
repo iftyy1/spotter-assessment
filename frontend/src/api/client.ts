@@ -5,10 +5,17 @@ import type {
 } from "../types/routing";
 
 const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || "").trim();
-const API_BASE = RAW_API_BASE
-  ? (/^https?:\/\//i.test(RAW_API_BASE)
-      ? RAW_API_BASE
-      : `https://${RAW_API_BASE}`
+const NORMALIZED_HOST =
+  RAW_API_BASE &&
+  !/^https?:\/\//i.test(RAW_API_BASE) &&
+  !RAW_API_BASE.split(/[/:]/)[0].includes(".") &&
+  !RAW_API_BASE.startsWith("localhost")
+    ? `${RAW_API_BASE.split(/[/:]/)[0]}.onrender.com`
+    : RAW_API_BASE;
+const API_BASE = NORMALIZED_HOST
+  ? (/^https?:\/\//i.test(NORMALIZED_HOST)
+      ? NORMALIZED_HOST
+      : `https://${NORMALIZED_HOST}`
     ).replace(/\/$/, "")
   : "";
 
